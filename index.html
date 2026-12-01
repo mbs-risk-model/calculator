@@ -103,7 +103,7 @@
     <form id="f" class="grid" novalidate onsubmit="return false">
       <fieldset class="field full seg" id="proc">
         <legend class="label">Planned procedure</legend>
-        <label><input type="radio" name="proc" value="restrictive"> Restrictive (mainly sleeve gastrectomy)</label>
+        <label><input type="radio" name="proc" value="restrictive"> Sleeve gastrectomy (SG)</label>
         <label><input type="radio" name="proc" value="jjb"> Sleeve gastrectomy with jejunojejunal bypass</label>
         <label><input type="radio" name="proc" value="bypass"> Primary bypass (RYGB or OAGB)</label>
       </fieldset>
@@ -213,8 +213,8 @@
       <p>Linear predictor (LP):</p>
       <table>
         <tr><th>Term</th><th>Coefficient</th></tr>
-        <tr><td>Sleeve gastrectomy with jejunojejunal bypass (vs restrictive)</td><td>0.01476</td></tr>
-        <tr><td>Primary bypass (vs restrictive)</td><td>−0.05432</td></tr>
+        <tr><td>Sleeve gastrectomy with jejunojejunal bypass (vs SG)</td><td>0.01476</td></tr>
+        <tr><td>Primary bypass (vs SG)</td><td>−0.05432</td></tr>
         <tr><td>BMI, per kg/m²</td><td>−0.07522</td></tr>
         <tr><td>Age, per year</td><td>0.01319</td></tr>
         <tr><td>Male sex</td><td>0.34060</td></tr>
@@ -233,7 +233,7 @@
       <p>Development and temporal validation of a preoperative model to predict suboptimal weight outcomes within 3 years after metabolic and bariatric surgery (manuscript under review). All calculations run in your browser; no data are sent or stored.</p>
     </details>
   </section>
-  <footer>Version 1.1</footer>
+  <footer>Version 1.2</footer>
 </main>
 
 <script>
@@ -252,7 +252,7 @@ function lnTgEstimate(p) {
   return t.c + t.jjb * (p.proc === "jjb") + t.bypass * (p.proc === "bypass") + t.bmi * p.bmi
        + t.age * p.age + t.male * p.male + t.dm * p.dm + t.a1c * p.a1c;
 }
-/* p: {proc:'restrictive'|'jjb'|'bypass', bmi, age, male:0|1, dmDiagnosed:0|1, a1c (%), tg (mmol/L) or null} */
+/* p: {proc:'restrictive'(= SG)|'jjb'|'bypass', bmi, age, male:0|1, dmDiagnosed:0|1, a1c (%), tg (mmol/L) or null} */
 function predict(p) {
   const dm = (p.dmDiagnosed === 1 || p.a1c >= 6.5) ? 1 : 0;
   const q = Object.assign({}, p, { dm: dm });
@@ -275,7 +275,7 @@ if (typeof document !== "undefined") {
   const radio = (name) => { const el = document.querySelector('input[name="' + name + '"]:checked'); return el ? el.value : null; };
   const num = (id) => { const v = $(id).value.trim(); return v === "" ? null : Number(v); };
   const pct = (x) => { const v = 100 * x; return v < 1 ? "<1%" : Math.round(v) + "%"; };
-  const PROC = { restrictive: "Restrictive", jjb: "SG with JJB", bypass: "Primary bypass" };
+  const PROC = { restrictive: "SG", jjb: "SG with JJB", bypass: "Primary bypass" };
 
   $("bmi-toggle").addEventListener("click", () => {
     const h = $("bmi-helper"); const open = !h.classList.contains("open");
